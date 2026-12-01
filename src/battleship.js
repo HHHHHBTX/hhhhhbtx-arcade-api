@@ -1,3 +1,4 @@
+
 import { Hono } from 'hono';
 import { ObjectId } from 'mongodb';
 import { z } from 'zod';
@@ -83,6 +84,18 @@ async function findGame(id) {
   });
 }
 
+// Public list of completed games
+games.get('/finished', async (c) => {
+  const results = await collection()
+    .find({ status: 'finished' })
+    .sort({ updatedAt: -1 })
+    .toArray();
+
+  return c.json({
+    games: results.map(summary)
+  }, 200);
+});
+
 // List available games and the user's games
 games.get('/', requireAuth, async (c) => {
   const user = c.get('user');
@@ -136,10 +149,12 @@ games.get('/:id', async (c) => {
     return c.json({ error: 'Game not found' }, 404);
   }
 
+  // Completed games can be viewed without authentication
   if (game.status === 'finished') {
     return c.json(gameView(game, null), 200);
   }
 
+  // Unfinished games require authentication
   return requireAuth(c, async () => {
     const user = c.get('user');
 
@@ -186,7 +201,9 @@ games.post('/:id/players', requireAuth, async (c) => {
       },
       $inc: { version: 1 }
     },
-    { returnDocument: 'after' }
+    {
+      returnDocument: 'after'
+    }
   );
 
   if (!updated) {
@@ -261,7 +278,9 @@ games.post('/:id/shots', requireAuth, async (c) => {
       },
       $inc: { version: 1 }
     },
-    { returnDocument: 'after' }
+    {
+      returnDocument: 'after'
+    }
   );
 
   if (!updated) {
