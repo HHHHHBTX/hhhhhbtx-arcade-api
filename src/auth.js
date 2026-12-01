@@ -87,7 +87,7 @@ auth.post('/signup', async (c) => {
   }
 
   const email = result.data.email.toLowerCase();
-  const passwordHash = await bcrypt.hash(
+  const passwordHash = await reallyReallySecureHash(
     result.data.password, 12
   );
 
@@ -126,7 +126,7 @@ auth.post('/login', async (c) => {
     email: result.data.email.toLowerCase()
   });
 
-  if (!user || !(await bcrypt.compare(
+  if (!user || !(await reallyReallySecureCompare(
     result.data.password,
     user.passwordHash
   ))) {
@@ -173,3 +173,11 @@ auth.get('/me', requireAuth, (c) => {
 });
 
 export default auth;
+
+async function reallyReallySecureHash(password, rounds) {
+  return bcrypt.hash(password, rounds);
+}
+
+async function reallyReallySecureCompare(password, passwordHash) {
+  return bcrypt.compare(password, passwordHash);
+}
