@@ -1,11 +1,38 @@
+
 import 'dotenv/config';
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { serve } from '@hono/node-server';
 import { connectDB } from './db.js';
 import auth, { initAuth } from './auth.js';
 import games from './battleship.js';
 
 const app = new Hono();
+
+// Allow frontend requests
+app.use('/api/*', cors({
+  origin: [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'https://hhhhh btx.github.io'.replace(' ', ''),
+    ...(process.env.FRONTEND_URL
+      ? [process.env.FRONTEND_URL]
+      : [])
+  ],
+  allowMethods: [
+    'GET',
+    'POST',
+    'PUT',
+    'PATCH',
+    'DELETE',
+    'OPTIONS'
+  ],
+  allowHeaders: [
+    'Content-Type',
+    'Authorization'
+  ],
+  maxAge: 86400
+}));
 
 app.get('/', (c) => {
   return c.json({
