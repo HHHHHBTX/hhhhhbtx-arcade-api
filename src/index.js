@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
@@ -14,7 +13,9 @@ app.use('/api/*', cors({
   origin: [
     'http://localhost:5173',
     'http://127.0.0.1:5173',
-    'https://hhhhh btx.github.io'.replace(' ', ''),
+    'http://localhost:4173',
+    'http://127.0.0.1:4173',
+    'https://hhhhhbtx.github.io',
     ...(process.env.FRONTEND_URL
       ? [process.env.FRONTEND_URL]
       : [])
