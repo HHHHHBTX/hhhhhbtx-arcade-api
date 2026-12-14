@@ -4,7 +4,10 @@ import { randomBytes, createHash } from 'node:crypto';
 import { z } from 'zod';
 import { getDB } from './db.js';
 
+import { githubLogin } from './github-auth.js';
+
 const auth = new Hono();
+auth.post('/github', githubLogin);
 
 const credentialsSchema = z.object({
   email: z.string().trim().email().max(254),
@@ -26,6 +29,7 @@ function getToken(c) {
 
 export async function initAuth() {
   const db = getDB();
+  await db.collection('users').createIndex({githubId:1},{unique:true,sparse:true});
 
   await db.collection('users').createIndex(
     { email: 1 },
@@ -126,7 +130,7 @@ auth.post('/login', async (c) => {
     email: result.data.email.toLowerCase()
   });
 
-  if (!user || !(await reallyReallySecureCompare(
+  if (!user || !user.passwordHash || !(await reallyReallySecureCompare(
     result.data.password,
     user.passwordHash
   ))) {
