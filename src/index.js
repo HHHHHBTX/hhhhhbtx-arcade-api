@@ -6,7 +6,9 @@ import { connectDB } from './db.js';
 import auth, { initAuth } from './auth.js';
 import games from './battleship.js';
 
+import { installDice, attachDice } from './liarsdice-ws.js';
 const app = new Hono();
+installDice(app);
 
 // Allow frontend requests
 app.use('/api/*', cors({
@@ -71,9 +73,10 @@ await initAuth();
 
 const port = Number(process.env.PORT || 3000);
 
-serve({
+const server = serve({
   fetch: app.fetch,
   port
 }, () => {
   console.log(`Server running on port ${port}`);
 });
+attachDice(server);
